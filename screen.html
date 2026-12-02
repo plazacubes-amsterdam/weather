@@ -75,11 +75,16 @@ html,body{width:100%;height:100%;overflow:hidden}
 
   /* Fit the 2160 x 3840 stage to whatever size the screen's browser has */
   const fit = () => {
-    const s = Math.min(innerWidth / 2160, innerHeight / 3840);
-    el("stage").style.transform = `scale(${s})`;
+    const w = document.documentElement.clientWidth || innerWidth || 2160;
+    const sc = w / 2160;
+    el("stage").style.transform = `scale(${sc})`;
+    const d = el("dbg");
+    if (d) d.textContent = `page ${innerWidth}x${innerHeight} · doc ${document.documentElement.clientWidth}x${document.documentElement.clientHeight} · screen ${screen.width}x${screen.height} · dpr ${devicePixelRatio} · scale ${sc.toFixed(3)}`;
   };
   fit();
   addEventListener("resize", fit);
+  addEventListener("load", fit);
+  setTimeout(fit, 1000); setTimeout(fit, 5000);
 
   /* Amsterdam clock parts: weekday 0-6 (Sun = 0), hour, minute */
   const amsNow = () => {
@@ -202,5 +207,6 @@ html,body{width:100%;height:100%;overflow:hidden}
   setInterval(() => { const t = amsNow(); if (t.hour === 4 && t.minute === 0) location.reload(); }, 60 * 1000);
 }
 </script>
+<div id="dbg" style="position:fixed;left:8px;bottom:8px;font:14px sans-serif;color:#F2ECE4;opacity:.7;z-index:9"></div>
 </body>
 </html>
