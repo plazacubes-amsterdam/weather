@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<style>html,body{background:#18232B;margin:0}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Today in Amsterdam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Crimson+Text&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* Plaza Cubes entrance screen: "Today in Amsterdam" block.
    Fills the HTML area under the copper label (1760 x 2060 on the 2160 x 3840 screen).
@@ -100,11 +101,8 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--ink)}
   const compass = deg => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(((deg % 360) / 45)) % 8];
   const windWord = kmh => kmh < 12 ? "Light breeze" : kmh < 29 ? "Moderate" : kmh < 50 ? "Strong" : "Very strong";
 
-  const load = async () => {
-    try {
-      const res = await fetch(API, {cache: "no-store"});
-      if (!res.ok) throw new Error(res.status);
-      const d = await res.json(), c = d.current, day = d.daily;
+  const render = d => {
+    const c = d.current, day = d.daily;
       const [label, svg] = look(c.weather_code, c.is_day === 1);
       el("icon").innerHTML = `<svg viewBox="0 0 100 110">${svg}</svg>`;
       el("cond").textContent = label;
@@ -116,8 +114,17 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--ink)}
       el("windS").textContent = `${windWord(c.wind_speed_10m)}, ${compass(c.wind_direction_10m)}`;
       el("feel").textContent = `${r(c.apparent_temperature)}°`;
       el("sunS").textContent = `Sunset ${day.sunset[0].slice(11, 16)}`;
-      el("now").classList.add("on");
-      el("grid").classList.add("on");
+    el("now").classList.add("on");
+    el("grid").classList.add("on");
+  };
+  try { const cached = JSON.parse(localStorage.getItem("pc-wx") || "null"); if (cached) render(cached); } catch (e) {}
+  const load = async () => {
+    try {
+      const res = await fetch(API, {cache: "no-store"});
+      if (!res.ok) throw new Error(res.status);
+      const d = await res.json();
+      render(d);
+      try { localStorage.setItem("pc-wx", JSON.stringify(d)); } catch (e) {}
     } catch (e) { /* keep the last good reading; retry next cycle */ }
   };
   load();
